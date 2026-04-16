@@ -7,7 +7,7 @@ use anyhow::{Context, Result};
 use jagua_rs::io::import::Importer;
 use jagua_rs::io::svg::s_layout_to_svg;
 use jagua_rs::probs::spp::io::ext_repr::ExtSPInstance;
-use log::{Level, info, log, warn};
+use log::{info, log, warn, Level};
 use rand::SeedableRng;
 use rand_xoshiro::Xoshiro256PlusPlus;
 use serde_wasm_bindgen::from_value;
@@ -35,6 +35,7 @@ pub fn run_sparrow(
     seed: Option<u64>,
     use_early_termination: bool,
     n_workers: usize,
+    min_item_separation: f32,
 ) -> Result<(), JsValue> {
     log!(Level::Info, "Started LBF optimization");
 
@@ -74,6 +75,11 @@ pub fn run_sparrow(
 
     config.expl_cfg.separator_config.n_workers = n_workers;
     config.cmpr_cfg.separator_config.n_workers = n_workers;
+    config.min_item_separation = if min_item_separation > 0.0 {
+        Some(min_item_separation)
+    } else {
+        None
+    };
 
     // config.expl_cfg.separator_config.iter_no_imprv_limit = 100;
     // config.expl_cfg.separator_config.strike_limit = 2;
@@ -107,7 +113,7 @@ pub fn run_sparrow(
         config.cde_config,
         config.poly_simpl_tolerance,
         config.min_item_separation,
-        config.narrow_concavity_cutoff_ratio
+        config.narrow_concavity_cutoff_ratio,
     );
     let instance = jagua_rs::probs::spp::io::import(&importer, &ext_sp_instance).unwrap();
 
